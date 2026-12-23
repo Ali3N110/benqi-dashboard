@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BENQI: Liquid Staking and Lending on Avalanche</title>
+<meta name="description" content="Is BENQI growing or shrinking once the AVAX price is removed, and how important is it to Avalanche staking? Daily data on sAVAX flows, the unstaking queue, validators, lending and risk, read from the chain.">
+<meta name="theme-color" content="#101113">
+<link rel="canonical" href="https://ali3n110.github.io/benqi-dashboard/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BENQI: Liquid Staking and Lending on Avalanche">
+<meta property="og:description" content="Growing or shrinking, once the AVAX price is removed? Daily data read from the chain.">
+<meta property="og:url" content="https://ali3n110.github.io/benqi-dashboard/">
+<meta property="og:image" content="https://ali3n110.github.io/benqi-dashboard/assets/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@0x_Ali3N">
+<meta name="twitter:title" content="BENQI: Liquid Staking and Lending on Avalanche">
+<meta name="twitter:description" content="Growing or shrinking, once the AVAX price is removed? Daily data read from the chain.">
+<meta name="twitter:image" content="https://ali3n110.github.io/benqi-dashboard/assets/og.png?v=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="data/overview.json" as="fetch" crossorigin>
+<link rel="preload" href="data/meta.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/uPlot.min.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#overview"><img src="assets/favicon.svg" width="24" height="24" alt=""><span>BENQI on Avalanche</span></a>
+    <div class="status">
+      <span id="health" class="pill" role="status">Loading data</span>
+      <button id="theme" class="icon-btn" type="button" aria-label="Switch theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button>
+    </div>
+  </div>
+  <nav class="wrap nav" aria-label="Pages">
+    <a href="#overview">Overview</a><a href="#staking">Liquid Staking</a><a href="#lending">Lending</a><a href="#qi">QI</a><a href="#method">Methodology</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+  <p id="stale" class="stale" role="alert" hidden></p>
+
+  <div id="controls" class="controls">
+    <div class="seg" role="radiogroup" aria-label="Time range" id="range">
+      <button type="button" role="radio" data-v="7">7D</button><button type="button" role="radio" data-v="30">30D</button><button type="button" role="radio" data-v="90">90D</button><button type="button" role="radio" data-v="365">1Y</button><button type="button" role="radio" data-v="0">All</button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Unit" id="unit" hidden>
+      <button type="button" role="radio" data-v="avax">AVAX</button><button type="button" role="radio" data-v="usd">USD</button>
+    </div>
+  </div>
+
+  <div id="overview" class="tab" data-files="staking,fees">
+    <section aria-labelledby="h-overview">
+      <div class="answer">
+        <div>
+          <h1 id="h-overview">Is BENQI growing or shrinking once the AVAX price is removed?</h1>
+          <p id="verdict" class="verdict">Loading</p>
+          <p id="sentence" class="sentence"></p>
+          <p class="note">Data through <time id="through">...</time>, end of day UTC. Updated <span id="updated">...</span> UTC. Independent dashboard, not affiliated with BENQI.</p>
+        </div>
+        <div data-chart="index"></div>
+      </div>
+      <div id="kpis" class="kpis"></div>
+    </section>
+    <section class="sec" aria-labelledby="h-real">
+      <h2 id="h-real">Real growth against price</h2>
+      <div class="grid"><div data-chart="value_usd"></div><div data-chart="value_avax"></div><div id="split" class="wide"></div></div>
+    </section>
+    <section class="sec" aria-labelledby="h-find">
+      <h2 id="h-find">Findings</h2>
+      <ul id="findings" class="findings"></ul>
+    </section>
+    <section class="sec" aria-labelledby="h-fees">
+      <h2 id="h-fees">Fees, revenue and TVL</h2>
+      <div class="grid"><div data-chart="fees"></div><div data-chart="revenue"></div><div id="t-tvl" class="wide"></div></div>
+    </section>
+  </div>
+
+  <div id="staking" class="tab" data-files="staking,queue,validators,where,peg" hidden>
+    <section class="sec" id="flows" aria-labelledby="h-flows">
+      <h2 id="h-flows">Stake and flows</h2>
+      <div class="grid"><div data-chart="stake"></div><div data-chart="flows"></div><div data-chart="yield"></div><div data-chart="rate"></div><div id="t-events" class="wide"></div></div>
+    </section>
+    <section class="sec" id="queue" aria-labelledby="h-queue">
+      <h2 id="h-queue">Unstaking queue</h2>
+      <p class="prose">Until November 24, 2026 every unstake took a fixed 15 days, followed by two days to claim. Since then requests join one queue, can be paid after two days at the earliest, and never lapse.</p>
+      <div class="grid"><div id="t-queue" class="wide"></div><div data-chart="waiting"></div><div data-chart="waits"></div><div id="t-queue-now" class="wide"></div></div>
+    </section>
+    <section class="sec" id="importance" aria-labelledby="h-imp">
+      <h2 id="h-imp">Importance to Avalanche staking</h2>
+      <div class="grid"><div id="t-share" class="wide"></div><div data-chart="share"></div><div data-chart="spread"></div><div id="t-nodes" class="wide"></div><div id="t-split"></div><div id="t-pools"></div></div>
+    </section>
+    <section class="sec" id="holders" aria-labelledby="h-hold">
+      <h2 id="h-hold">Where sAVAX lives and what it trades for</h2>
+      <div class="grid"><div data-chart="where"></div><div id="t-groups"></div><div id="t-holders"></div><div data-chart="peg"></div><div id="t-peg" class="wide"></div></div>
+    </section>
+  </div>
+
+  <div id="lending" class="tab" data-files="staking,lending,lending_tokens,risk,liquidations,concentration,legacy" hidden>
+    <section class="sec" id="markets" aria-labelledby="h-mk">
+      <h2 id="h-mk">Markets</h2>
+      <div class="grid"><div id="t-markets" class="wide"></div><div data-chart="lend_total"></div><div data-chart="lend_const"></div><div data-chart="lend_util"></div><div data-chart="tokens"></div></div>
+    </section>
+    <section class="sec" id="risk" aria-labelledby="h-risk">
+      <h2 id="h-risk">Risk</h2>
+      <div class="grid"><div id="t-bands"></div><div><div id="t-stress"></div><div id="t-bad" style="margin-top:16px"></div></div></div>
+    </section>
+    <section class="sec" id="liquidations" aria-labelledby="h-liq">
+      <h2 id="h-liq">Liquidations</h2>
+      <div class="grid"><div data-chart="liq"></div><div id="t-liqsum"></div><div id="t-pairs"></div><div id="t-liqtop" class="wide"></div></div>
+    </section>
+    <section class="sec" id="concentration" aria-labelledby="h-con">
+      <h2 id="h-con">Concentration</h2>
+      <div class="grid"><div id="t-conc" class="wide"></div><div id="t-borrowers" class="wide"></div></div>
+    </section>
+    <section class="sec" id="legacy" aria-labelledby="h-leg">
+      <h2 id="h-leg">Legacy and isolated markets</h2>
+      <div class="grid"><div id="t-legacy" class="wide"></div></div>
+    </section>
+  </div>
+
+  <div id="qi" class="tab" data-files="qi" hidden>
+    <section class="sec" aria-labelledby="h-qi">
+      <h2 id="h-qi">QI and Miles</h2>
+      <p class="prose">Holders stake QI to collect Miles, the token called veQI until it was renamed. Miles decide which validators receive the Miles Pool part of new delegations.</p>
+      <div class="grid"><div data-chart="qi_staked"></div><div id="t-power"></div><div id="t-stakers"></div></div>
+    </section>
+    <section class="sec" id="ignite" aria-labelledby="h-ig">
+      <h2 id="h-ig">Ignite</h2>
+      <div class="grid"><div id="t-ignite"></div><div id="t-ignite-m"></div></div>
+    </section>
+  </div>
+
+  <div id="method" class="tab" hidden>
+    <section class="sec" aria-labelledby="h-method">
+      <h2 id="h-method">Methodology and data checks</h2>
+      <div class="prose">
+        <p>A job runs once a day. It reads the contracts at the last block before midnight UTC, adds the new events, recalculates every figure, compares the results with a second path, and publishes only if every required check passes. If one fails, the page keeps the last good data and says so. Every chart has its own method note.</p>
+        <h3>How it is measured</h3>
+        <ul>
+          <li><b>AVAX staked.</b> sAVAX supply minus sAVAX inside open unstake requests, times the redemption rate. The contract's own total changed meaning on November 24, 2026, when requests started to burn sAVAX at once. This definition is the same on both sides of that day.</li>
+          <li><b>Price, flows and rewards.</b> Each day's change in USD is split into three parts: yesterday's AVAX times the price change, the change in staked sAVAX, and the change in the redemption rate. The daily parts add up to the total exactly.</li>
+          <li><b>The headline.</b> It uses net flows only. Under 1% of the starting stake counts as flat. Rewards and price do not count as growth.</li>
+          <li><b>Share of Avalanche staking.</b> BENQI's delegations are recognised by the P-Chain address that receives their rewards. The share of delegated AVAX, the share of all stake and the share of delegations are three different numbers and are never mixed.</li>
+          <li><b>Lending.</b> The markets come from the Comptroller contract. Interest is added inside the same read, because the stored values of a quiet market can be hours old. USD values use BENQI's own oracle.</li>
+          <li><b>Borrowers.</b> Every address that ever borrowed is checked. The sum of all debts must equal each market's total, and each account's health must match what the Comptroller contract returns.</li>
+          <li><b>TVL.</b> sAVAX deposited in BENQI Lending belongs to both products. Combined TVL is shown with and without that overlap.</li>
+          <li><b>Fees and revenue.</b> Fees include what stakers and lenders earn. Revenue is only the part the protocol keeps.</li>
+          <li><b>Days.</b> All days are UTC. The unfinished day is left out. Nothing is interpolated.</li>
+        </ul>
+        <h3>Dates marked on the charts</h3>
+        <ul>
+          <li>May 4, 2026: isolated markets paused after what BENQI describes as an attack on the price oracle. <a href="https://snowtrace.io/tx/0x0c4ecf15bae363284fe4a6a7c201a3c6b75542376e595025ea3341f1957c2842">Transaction</a>, <a href="https://x.com/BenqiFinance/status/2052625080916558326">BENQI's statement</a>. The wind-down was announced on May 14.</li>
+          <li>September 22, 2026: Helicon upgrade, which lowered the minimum staking time to 48 hours. <a href="https://github.com/ava-labs/avalanchego/blob/master/upgrade/upgrade.go" target="_blank" rel="noopener">Upgrade schedule</a>.</li>
+          <li>October 11, 2026: 65/35 split of new delegations between the Open Pool and the Miles Pool. <a href="https://x.com/BenqiFinance/status/2109275334235541917">BENQI's post</a>.</li>
+          <li>November 24, 2026: new unstaking queue. <a href="https://snowtrace.io/tx/0x76efed6743804a2d13c87258df67a3bd2a31c3fe985e4a3b2c8bab5277bcab54">Transaction</a>.</li>
+        </ul>
+        <h3>Known limits</h3>
+        <ul>
+          <li>Owners of addresses are not known, except for protocol contracts that were verified. An address is not a person.</li>
+          <li>The delegation record starts with this dashboard and grows by one reading a day. The P-Chain API lists only active delegations, and earlier days are not estimated.</li>
+          <li>The pool a delegation came from is not recorded on chain, so the 65/35 split can only be bounded.</li>
+          <li>The risk tables describe one moment. History for them starts with this dashboard and is kept in the repository.</li>
+          <li>A treasury balance for QI is not shown, because no official source lists the address.</li>
+          <li>Figures marked "one source" have no independent second check: the isolated markets, Ignite and validator uptime.</li>
+          <li>End-of-day readings can miss moves within a day.</li>
+        </ul>
+        <p>Decisions and formulas: <a href="https://github.com/Ali3N110/benqi-dashboard/blob/main/docs/DECISIONS.md">DECISIONS.md</a>. Code and data: <a href="https://github.com/Ali3N110/benqi-dashboard">github.com/Ali3N110/benqi-dashboard</a>. Built by <a href="https://x.com/0x_Ali3N">Ali3N</a>. This is an independent dashboard, not affiliated with BENQI. Nothing here is financial advice.</p>
+      </div>
+      <div id="checks"></div>
+    </section>
+  </div>
+</main>
+<footer class="wrap foot">Sources: BENQI contracts on the Avalanche C-Chain, the P-Chain, Avalanche Builder Hub, Routescan, DefiLlama, DexScreener. Independent and not affiliated with BENQI. Not financial advice.</footer>
+<script src="assets/uPlot.iife.min.js" defer></script>
+<script src="assets/charts.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

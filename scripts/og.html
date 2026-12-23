@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* Link preview image, drawn from data/staking.json. Render at 1200x630 to assets/og.png with headless Edge or Chrome and
+   --allow-file-access-from-files. The image is not refreshed daily, so it carries its own date and no single figures. */
+html,body{margin:0;width:1200px;height:630px;background:#101113;color:#eceded;font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+body{border-top:8px solid #e84142;box-sizing:border-box;position:relative}
+.t{position:absolute;left:72px;top:52px;width:1010px}
+.brand{display:flex;align-items:center;gap:16px;font-size:28px;color:#a2a6aa}
+h1{font-size:64px;line-height:1.1;margin:28px 0 0;letter-spacing:-1.4px;font-weight:600}
+svg.l{position:absolute;left:0;top:312px}
+.k{position:absolute;left:72px;right:72px;bottom:40px;font-size:24px;color:#a2a6aa;display:flex;gap:36px}
+.k i{display:inline-block;width:28px;height:5px;border-radius:3px;margin-right:12px;vertical-align:6px}
+.k .d{margin-left:auto}
+</style></head><body>
+<svg class="l" width="1200" height="230" viewBox="0 0 1200 230" fill="none" stroke-linejoin="round"><line x1="72" x2="1128" id="b" stroke="#3a3d41" stroke-dasharray="4 6"/><path id="u" stroke="#868a8f" stroke-width="5"/><path id="a" stroke="#2f9fc4" stroke-width="5"/></svg>
+<div class="t"><div class="brand"><img src="../assets/favicon.svg" width="46" height="46" alt="">BENQI on Avalanche</div><h1>Growing or shrinking, once the AVAX price is removed?</h1></div>
+<div class="k"><span><i style="background:#2f9fc4"></i>AVAX staked</span><span><i style="background:#868a8f"></i>Value in USD</span><span class="d" id="d"></span></div>
+<script>
+const q = new XMLHttpRequest(); q.open('GET', '../data/staking.json', false); q.send();
+const s = JSON.parse(q.responseText), N = 366, a = s.staked.slice(-N).map((v, i, z) => v / z[0]), u = s.usd.slice(-N).map((v, i, z) => v / z[0]), d = s.dates.slice(-N);
+const lo = Math.min(...a, ...u), hi = Math.max(...a, ...u), y = v => 220 - (v - lo) / (hi - lo) * 210;
+const p = z => 'M' + z.map((v, i) => (72 + i / (N - 1) * 1056).toFixed(1) + ' ' + y(v).toFixed(1)).join('L');
+document.getElementById('a').setAttribute('d', p(a)); document.getElementById('u').setAttribute('d', p(u));
+const b = document.getElementById('b'); b.setAttribute('y1', y(1)); b.setAttribute('y2', y(1));
+const f = x => new Date(x + 'T00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+document.getElementById('d').textContent = f(d[0]) + ' to ' + f(d[N - 1]);
+</script></body></html>
