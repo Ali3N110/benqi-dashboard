@@ -94,7 +94,7 @@ h1{font-size:18px;font-weight:500;color:var(--muted);margin:0 0 8px;line-height:
 .tools p{margin:4px 0;max-width:86ch}
 .csv{font:inherit;background:none;border:0;color:inherit}
 .skel{height:220px;border-radius:8px;background:var(--panel2)}
-.scroll{overflow-x:auto;overflow-y:hidden}
+.scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;padding-left:0}

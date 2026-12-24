@@ -230,7 +230,10 @@
   function table(caption, head, rows, note) {
     return `<table>${caption ? `<caption>${caption}</caption>` : ''}<thead><tr>${head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>${note ? `<p class="note">${note}</p>` : ''}`;
   }
-  const box = (id, html) => { $('#' + id).innerHTML = `<div class="card"><div class="scroll">${html}</div></div>`; };
+  const box = (id, html) => {                                       // only the table scrolls sideways; its note stays outside
+    const el = $('#' + id); el.innerHTML = `<div class="card"><div class="scroll">${html}</div></div>`;
+    $$('.scroll > .note', el).forEach(n => el.firstChild.append(n));
+  };
   const bar = (v, max, c = '--s1') => `<span class="meter" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, v / max * 100))}%;background:var(${c})"></i></span>`;
   function sortable(id, caption, cols, rows, first, note) {       // cols: [heading, value for sorting, cell html]
     let by = first, down = true;
