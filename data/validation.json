@@ -1,5 +1,5 @@
 {
- "last_complete_day": "2026-12-24",
+ "last_complete_day": "2026-12-25",
  "summary": {
   "pass": 65,
   "warn": 2,
@@ -16,7 +16,7 @@
    "id": "block",
    "name": "The last block used is the final one before midnight UTC",
    "status": "pass",
-   "detail": "104014825 vs 104014825"
+   "detail": "104099326 vs 104099326"
   },
   {
    "id": "supply_before",
@@ -41,16 +41,16 @@
   },
   {
    "id": "supply",
-   "name": "sAVAX supply at the end of 2026-12-24 equals mints minus burns, to the wei",
+   "name": "sAVAX supply at the end of 2026-12-25 equals mints minus burns, to the wei",
    "status": "pass",
-   "detail": "events 17803860991391858710533576 contract 17803860991391858710533576"
+   "detail": "events 17803094791974153976275754 contract 17803094791974153976275754"
   },
   {
    "id": "backing",
    "name": "AVAX backing sAVAX equals stakes plus rewards minus requests and claims",
    "status": "pass",
-   "a": 23163691.59363718,
-   "b": 23163691.59363718,
+   "a": 23168518.57644147,
+   "b": 23168518.57644147,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0001
   },
@@ -79,8 +79,8 @@
    "id": "queue_owed",
    "name": "AVAX owed to unstakers: rebuilt from events vs the contract",
    "status": "pass",
-   "a": 78478.65090898452,
-   "b": 78478.65090898452,
+   "a": 77229.19341840103,
+   "b": 77229.19341840103,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0001
   },
@@ -88,8 +88,8 @@
    "id": "queue_balance",
    "name": "AVAX in the sAVAX contract: rebuilt from events vs the chain",
    "status": "pass",
-   "a": 78529.45552616417,
-   "b": 78529.45552616451,
+   "a": 77229.19341840105,
+   "b": 77229.19341840138,
    "diff_pct": 0.0,
    "tolerance_pct": 0.01
   },
@@ -103,36 +103,36 @@
    "id": "p_delegated",
    "name": "All delegations summed one by one vs the validators' own totals (AVAX)",
    "status": "pass",
-   "a": 37636121.73088189,
-   "b": 37636121.730881885,
-   "diff_pct": 0.0,
+   "a": 37304093.10180933,
+   "b": 37304271.32451631,
+   "diff_pct": 0.0005,
    "tolerance_pct": 0.3
   },
   {
    "id": "p_count",
    "name": "Number of delegations summed one by one vs the validators' own totals",
    "status": "pass",
-   "a": 38042,
-   "b": 38042,
-   "diff_pct": 0.0,
+   "a": 36197,
+   "b": 36198,
+   "diff_pct": 0.0028,
    "tolerance_pct": 0.5
   },
   {
    "id": "p_total",
    "name": "Validator stake plus delegated stake vs platform.getTotalStake",
    "status": "pass",
-   "a": 219682581.79914445,
-   "b": 219682581.79914445,
-   "diff_pct": 0.0,
+   "a": 219957852.1017171,
+   "b": 219957673.8790101,
+   "diff_pct": 0.0001,
    "tolerance_pct": 0.3
   },
   {
    "id": "backing_split",
    "name": "AVAX behind sAVAX: delegated, plus validators BENQI funds, plus free AVAX in the contract, vs the contract's backing (read hours apart)",
    "status": "pass",
-   "a": 23160115.96851718,
-   "b": 23163691.59363718,
-   "diff_pct": 0.0154,
+   "a": 23002345.8543,
+   "b": 23168518.57644147,
+   "diff_pct": 0.7172,
    "tolerance_pct": 1.0
   },
   {
@@ -145,9 +145,9 @@
    "id": "hub_delegated",
    "name": "All delegated AVAX: P-Chain nodes vs the Avalanche Builder Hub (different time of day)",
    "status": "pass",
-   "a": 37636121.73088189,
-   "b": 37573960.054979794,
-   "diff_pct": 0.1652,
+   "a": 37304093.10180933,
+   "b": 37408492.4688458,
+   "diff_pct": 0.2791,
    "tolerance_pct": 3.0
   },
   {
@@ -158,11 +158,11 @@
   },
   {
    "id": "peg_dex",
-   "name": "sAVAX market price: pool state at the end of 2026-12-24 vs DexScreener now",
+   "name": "sAVAX market price: pool state at the end of 2026-12-25 vs DexScreener now",
    "status": "pass",
-   "a": 1.30056467093,
-   "b": 1.3,
-   "diff_pct": 0.0434,
+   "a": 1.3008261344,
+   "b": 1.3007,
+   "diff_pct": 0.0097,
    "tolerance_pct": 1.0
   },
   {
@@ -181,8 +181,8 @@
    "id": "debt_avax",
    "name": "AVAX loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 364434.82926928974,
-   "b": 364434.82927,
+   "a": 364473.26833202573,
+   "b": 364473.26833,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -190,8 +190,8 @@
    "id": "debt_wbtc_e",
    "name": "WBTC.e loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 0.21841043,
-   "b": 0.21825676,
+   "a": 0.21842305,
+   "b": 0.21826935,
    "diff_pct": 0.0704,
    "tolerance_pct": 0.1
   },
@@ -199,8 +199,8 @@
    "id": "debt_weth_e",
    "name": "WETH.e loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 264.1593530538808,
-   "b": 264.15935305,
+   "a": 266.8584318734436,
+   "b": 266.85843187,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -208,8 +208,8 @@
    "id": "debt_usdt_e",
    "name": "USDT.e loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 82288.165397,
-   "b": 82288.094016,
+   "a": 82301.289897,
+   "b": 82301.218512,
    "diff_pct": 0.0001,
    "tolerance_pct": 0.1
   },
@@ -217,8 +217,8 @@
    "id": "debt_link_e",
    "name": "LINK.e loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 907.9042642707813,
-   "b": 907.90426435,
+   "a": 907.9573692490986,
+   "b": 907.95736933,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -226,8 +226,8 @@
    "id": "debt_dai_e",
    "name": "DAI.e loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 76543.14303100585,
-   "b": 76543.143042,
+   "a": 76564.08364161651,
+   "b": 76564.083653,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -235,8 +235,8 @@
    "id": "debt_usdc_e",
    "name": "USDC.e loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 62184.889446,
-   "b": 62184.850012,
+   "a": 62193.851571,
+   "b": 62193.812141,
    "diff_pct": 0.0001,
    "tolerance_pct": 0.1
   },
@@ -244,8 +244,8 @@
    "id": "debt_usdc",
    "name": "USDC loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 13205439.407871,
-   "b": 13205439.199,
+   "a": 13200424.625579,
+   "b": 13200424.417,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -253,8 +253,8 @@
    "id": "debt_usdt",
    "name": "USDT loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 2132157.772352,
-   "b": 2132157.6572,
+   "a": 2120814.399618,
+   "b": 2120814.2845,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -262,8 +262,8 @@
    "id": "debt_savax",
    "name": "sAVAX loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 8682.609773773345,
-   "b": 8682.6097738,
+   "a": 9646.438099773328,
+   "b": 9646.4380998,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -271,8 +271,8 @@
    "id": "debt_btc_b",
    "name": "BTC.b loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 170.95763407,
-   "b": 170.95721316,
+   "a": 170.8878555,
+   "b": 170.88743438,
    "diff_pct": 0.0002,
    "tolerance_pct": 0.1
   },
@@ -280,8 +280,8 @@
    "id": "debt_busd_e",
    "name": "BUSD.e loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 18609.94034075844,
-   "b": 18609.940341,
+   "a": 18613.609708207532,
+   "b": 18613.609708,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -289,8 +289,8 @@
    "id": "debt_ausd",
    "name": "AUSD loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 77489.558438,
-   "b": 77489.547069,
+   "a": 77499.187502,
+   "b": 77499.17613,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -298,8 +298,8 @@
    "id": "debt_eurc",
    "name": "EURC loans: sum over every borrower vs the market total",
    "status": "pass",
-   "a": 13097.941136,
-   "b": 13097.941047,
+   "a": 12822.110274,
+   "b": 12822.110185,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -307,14 +307,14 @@
    "id": "health",
    "name": "Health of every borrower that owes at least $1: own calculation vs the Comptroller's getAccountLiquidity",
    "status": "pass",
-   "detail": "2358 accounts, 0 differ, first []"
+   "detail": "2357 accounts, 0 differ, first []"
   },
   {
    "id": "debt_total",
    "name": "All loans: sum over accounts vs sum over markets (USD)",
    "status": "pass",
-   "a": 26763231.33452159,
-   "b": 26763202.587360926,
+   "a": 26849896.15154827,
+   "b": 26849867.036299687,
    "diff_pct": 0.0001,
    "tolerance_pct": 0.1
   },
@@ -334,36 +334,36 @@
    "id": "fees_staking",
    "name": "Staking fees, last 30 days: reward events vs DefiLlama (USD)",
    "status": "pass",
-   "a": 543564.578438747,
-   "b": 545432.0,
-   "diff_pct": 0.3424,
+   "a": 563316.9288085545,
+   "b": 565515.0,
+   "diff_pct": 0.3887,
    "tolerance_pct": 5.0
   },
   {
    "id": "fees_lending",
    "name": "Lending fees, last 30 days: borrow index growth vs DefiLlama (USD)",
    "status": "pass",
-   "a": 148510.8718845295,
-   "b": 147797.0,
-   "diff_pct": 0.4807,
+   "a": 145713.5602621857,
+   "b": 145079.0,
+   "diff_pct": 0.4355,
    "tolerance_pct": 10.0
   },
   {
    "id": "rev_staking",
    "name": "Staking revenue, last 30 days: reward events vs DefiLlama (USD)",
    "status": "pass",
-   "a": 54356.457843874705,
-   "b": 54544.0,
-   "diff_pct": 0.3438,
+   "a": 56331.69288085546,
+   "b": 56551.0,
+   "diff_pct": 0.3878,
    "tolerance_pct": 5.0
   },
   {
    "id": "rev_lending",
    "name": "Lending revenue, last 30 days: reserve share of interest vs DefiLlama (USD)",
    "status": "pass",
-   "a": 28651.280322820025,
-   "b": 28514.0,
-   "diff_pct": 0.4791,
+   "a": 28063.926399688826,
+   "b": 27982.0,
+   "diff_pct": 0.2919,
    "tolerance_pct": 10.0
   },
   {
@@ -380,43 +380,43 @@
     "a": 130684077.86632726,
     "b": 132872064.0
    },
-   "mean_abs_diff_pct": 0.4974,
+   "mean_abs_diff_pct": 0.493,
    "first_over": []
   },
   {
    "id": "tvl_lending",
-   "name": "Lending TVL (cash, core plus isolated) at the end of 2026-12-24 vs DefiLlama",
+   "name": "Lending TVL (cash, core plus isolated) at the end of 2026-12-25 vs DefiLlama",
    "status": "pass",
-   "a": 71322340.47335501,
-   "b": 71182531.0,
-   "diff_pct": 0.196,
+   "a": 71116981.0644941,
+   "b": 71097888.0,
+   "diff_pct": 0.0268,
    "tolerance_pct": 5.0
   },
   {
    "id": "loans_llama",
-   "name": "Active loans at the end of 2026-12-24 vs DefiLlama",
+   "name": "Active loans at the end of 2026-12-25 vs DefiLlama",
    "status": "pass",
-   "a": 26763202.681169182,
-   "b": 26762093.0,
-   "diff_pct": 0.0041,
+   "a": 26849867.12842002,
+   "b": 26853556.0,
+   "diff_pct": 0.0137,
    "tolerance_pct": 5.0
   },
   {
    "id": "tvl_total",
-   "name": "Combined TVL without double counting at the end of 2026-12-24 vs DefiLlama",
+   "name": "Combined TVL without double counting at the end of 2026-12-25 vs DefiLlama",
    "status": "pass",
-   "a": 151831668.27464548,
-   "b": 151477955.68525,
-   "diff_pct": 0.233,
+   "a": 151095712.73345274,
+   "b": 150570442.04638,
+   "diff_pct": 0.3476,
    "tolerance_pct": 5.0
   },
   {
    "id": "avax_price",
    "name": "AVAX price: Chainlink feed on chain vs DefiLlama at the same time",
    "status": "pass",
-   "a": 5.972932,
-   "b": 5.976673418771474,
-   "diff_pct": 0.0626,
+   "a": 5.93202327,
+   "b": 5.929750750288639,
+   "diff_pct": 0.0383,
    "tolerance_pct": 1.5
   },
   {
@@ -429,8 +429,8 @@
    "id": "split_7",
    "name": "Price, flows and rewards add up to the 7-day change in USD",
    "status": "pass",
-   "a": 138355154.7577665,
-   "b": 138355154.75776652,
+   "a": 137436191.3268781,
+   "b": 137436191.32687807,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0001
   },
@@ -438,8 +438,8 @@
    "id": "split_30",
    "name": "Price, flows and rewards add up to the 30-day change in USD",
    "status": "pass",
-   "a": 138355154.75776652,
-   "b": 138355154.75776652,
+   "a": 137436191.3268781,
+   "b": 137436191.32687807,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0001
   },
@@ -447,8 +447,8 @@
    "id": "split_90",
    "name": "Price, flows and rewards add up to the 90-day change in USD",
    "status": "pass",
-   "a": 138355154.75776652,
-   "b": 138355154.75776652,
+   "a": 137436191.32687807,
+   "b": 137436191.32687807,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0001
   },
@@ -456,8 +456,8 @@
    "id": "split_365",
    "name": "Price, flows and rewards add up to the 365-day change in USD",
    "status": "pass",
-   "a": 138355154.75776634,
-   "b": 138355154.75776652,
+   "a": 137436191.32687795,
+   "b": 137436191.32687807,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0001
   },
@@ -531,7 +531,7 @@
    "id": "fresh",
    "name": "The data ends yesterday (UTC)",
    "status": "pass",
-   "detail": "2026-12-24"
+   "detail": "2026-12-25"
   }
  ]
 }
