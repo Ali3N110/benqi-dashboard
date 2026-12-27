@@ -31,7 +31,7 @@ jobs:
         id: build
         run: |
           set +e
-          python -u scripts/build_data.py
+          python -u scripts/build_data.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}   # a manual run always rebuilds
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit 0

@@ -23,22 +23,37 @@ def utxo_navax(h):
     return int.from_bytes(rest[:8], "big")
 
 
-def idle_avax(address):
-    """AVAX an address holds unstaked on the P-Chain, plus what is on its way there from the C-Chain."""
-    total = 0
-    for src in ({}, {"sourceChain": "C"}):
-        start, seen = None, set()
-        for _ in range(60):
-            r = prpc("platform.getUTXOs", {"addresses": [address], "limit": 1024, "encoding": "hex", **src, **({"startIndex": start} if start else {})})
-            new = [x for x in r["utxos"] if x not in seen]
-            seen.update(new)
-            total += sum(utxo_navax(x) for x in new)
-            if len(r["utxos"]) < 1024 or not new:
-                break
-            start = r["endIndex"]
-        else:
-            raise FetchError("too many UTXOs to page through")
-    return total / 1e9
+def utxo_sum(ask, address, **source):
+    """AVAX in every UTXO of an address, over all pages."""
+    total, start, seen = 0, None, set()
+    for _ in range(60):
+        r = ask({"addresses": [address], "limit": 1024, "encoding": "hex", **source, **({"startIndex": start} if start else {})})
+        new = [x for x in r["utxos"] if x not in seen]
+        seen.update(new)
+        total += sum(utxo_navax(x) for x in new)
+        if len(r["utxos"]) < 1024 or not new:
+            return total / 1e9
+        start = r["endIndex"]
+    raise FetchError("too many UTXOs to page through")
+
+
+def staking_wallet():
+    """AVAX of BENQI's staking wallet that is not staked: (waiting on the P-Chain, on its way between the two chains).
+
+    A transfer is normally claimed within seconds, but a single one has been as large as 1.67M AVAX."""
+    p = lambda q: prpc("platform.getUTXOs", q)                # noqa: E731
+    c = lambda q: rpc("avax.getUTXOs", q, pool=K.CCHAIN_ATOMIC, tries=4, timeout=15)   # noqa: E731
+    idle, moving = utxo_sum(p, K.BENQI_P_STAKE), utxo_sum(p, K.BENQI_P_STAKE, sourceChain="C")
+    try:
+        moving += utxo_sum(c, "C-" + K.BENQI_P_STAKE.split("-")[1], sourceChain="P")
+    except FetchError as e:                                   # only one public host answers this. Without it the check below still guards the total
+        print(f"  AVAX on its way to the C-Chain not read: {e}", flush=True)
+    return idle, moving
+
+
+def c_wallets(block, back=150000):
+    """Wallets that moved AVAX out of or into the sAVAX contract in the last days, from its events."""
+    return sorted({addr(r["topics"][1]) for t in ("Withdraw(address,uint256)", "Deposit(address,uint256)") for page in logs(K.SAVAX, block - back, block, topic(t)) for r in page})
 
 
 def stake_owners(txs):
@@ -78,14 +93,29 @@ def pchain(day):
     nodes.sort(key=lambda x: -x["stake"])
     funded = [v for v in vs if own(v.get("validationRewardOwner"))]
     self_stake = sum(n(v["weight"]) for v in vs)
-    idle, block = idle_avax(K.BENQI_P_STAKE), latest_block() - 5   # the contract is read in the same minute, so both sides describe one moment
-    pooled, cash, owed = (u(x) / 1e18 for x in multicall([(K.SAVAX, enc("totalPooledAvax()")), (MULTICALL, enc("getEthBalance(address)", K.SAVAX)), (K.SAVAX, enc("outstandingWithdrawalAvax()"))], block))
+    (idle, moving), block = staking_wallet(), latest_block() - 5   # the contract is read in the same minute, so both sides describe one moment
+    pooled, cash, owed, c_wallet = (u(x) / 1e18 for x in multicall([(K.SAVAX, enc("totalPooledAvax()")), (MULTICALL, enc("getEthBalance(address)", K.SAVAX)), (K.SAVAX, enc("outstandingWithdrawalAvax()")),
+                                                                 (MULTICALL, enc("getEthBalance(address)", K.BENQI_C_WALLET))], block))
     return {"t": int(time.time()), "total_stake": n(prpc("platform.getTotalStake", {"subnetID": "11111111111111111111111111111111LpoYY"})["stake"]),
             "self_stake": self_stake, "delegated": all_w, "delegations": all_c, "header_delegated": sum(n(v.get("delegatorWeight") or 0) for v in vs),
             "header_delegations": sum(int(v.get("delegatorCount") or 0) for v in vs), "validators": len(head),
             "benqi": sum(x["stake"] for x in nodes), "benqi_count": mine, "benqi_validators": len(nodes), "nodes": nodes, "started": round(new, 4), "started_over2": round(new2, 4),
             "funded": sum(n(v["weight"]) for v in funded), "funded_validators": len(funded), "funded_max": max([n(v["weight"]) for v in funded] or [0]),
-            "idle": idle, "stake_owners": stake_owners(sample[::max(1, len(sample) // 8)]), "backing": pooled, "free": cash - owed}
+            "idle": idle, "moving": moving + c_wallet, "c_wallets": c_wallets(block), "stake_owners": stake_owners(sample[::max(1, len(sample) // 8)]), "backing": pooled, "free": cash - owed}
+
+
+def located(p):
+    """AVAX behind sAVAX that this reading found, on both chains."""
+    return p["benqi"] + p["funded"] + p["idle"] + p["moving"] + p["free"]
+
+
+def settled_pchain(day, limit=0.01):
+    """One reading takes about a minute. A large stake that ends or moves meanwhile can be missed or counted twice, so a reading that is off is taken once more."""
+    p = pchain(day)
+    if abs(located(p) / p["backing"] - 1) > limit:
+        print(f"  located {located(p):.0f} of {p['backing']:.0f} AVAX, reading again", flush=True)
+        p = pchain(day)
+    return p
 
 
 def hub_delegated():

@@ -19,8 +19,8 @@ class Report:
     def _add(self, cid, name, status, **kw):
         self.checks.append({"id": cid, "name": name, "status": status, **kw})
 
-    def require(self, cid, name, ok, detail=""):
-        self._add(cid, name, "pass" if ok else "fail", detail=detail)
+    def require(self, cid, name, ok, detail="", hard=True):
+        self._add(cid, name, "pass" if ok else ("fail" if hard else "warn"), detail=detail)
 
     def skipped(self, cid, name, why):
         """A cross-check whose second source could not be reached this run. Shown as a note, never silent."""

@@ -314,6 +314,24 @@ class IdleStake(unittest.TestCase):
         with self.assertRaises(net.FetchError):
             other.utxo_navax(self.utxo(5, 9))
 
+    def test_transfers_in_both_directions_count_and_a_silent_host_does_not_stop_the_run(self):
+        from unittest import mock
+        from benqi import other
+        x = lambda n: {"utxos": [self.utxo(n * 10**9)], "endIndex": {}}      # noqa: E731
+        p = lambda m, q: x(3 if q.get("sourceChain") == "C" else 100)       # noqa: E731
+        with mock.patch.object(other, "prpc", p), mock.patch.object(other, "rpc", lambda *a, **k: x(40)):
+            self.assertEqual(other.staking_wallet(), (100.0, 43.0))
+        with mock.patch.object(other, "prpc", p), mock.patch.object(other, "rpc", side_effect=net.FetchError("down")):
+            self.assertEqual(other.staking_wallet(), (100.0, 3.0))
+
+    def test_a_reading_that_is_off_is_taken_once_more(self):
+        from unittest import mock
+        from benqi import other
+        r = lambda idle: {"benqi": 80, "funded": 10, "idle": idle, "moving": 1, "free": 1, "backing": 100}   # noqa: E731
+        for readings, idle, calls in (([r(8)], 8, 1), ([r(5), r(8)], 8, 2), ([r(5), r(4)], 4, 2)):
+            with mock.patch.object(other, "pchain", side_effect=readings) as m:
+                self.assertEqual((other.settled_pchain("2026-12-26")["idle"], m.call_count), (idle, calls))
+
 
 class CancelledRequests(unittest.TestCase):
     def test_a_cancelled_request_is_not_open_any_more(self):

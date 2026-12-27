@@ -11,6 +11,7 @@ RPCS = [("https://api.avax.network/ext/bc/C/rpc", 1.2),
         ("https://avalanche.api.onfinality.io/public/ext/bc/C/rpc", 1.6)]
 LOG_RPCS = [("https://avalanche-c-chain-rpc.publicnode.com", 0.15)]   # event logs over up to 50,000 blocks
 SCANNED_TO = 103849999                                       # last block of the first download kept in .local (only used with BENQI_BACKFILL=1)
+CCHAIN_ATOMIC = [("https://api.avax.network/ext/bc/C/avax", 1.2)]   # AVAX exported to the C-Chain and not claimed yet
 PCHAIN = [("https://avalanche-p-chain-rpc.publicnode.com", 0.12), ("https://api.avax.network/ext/bc/P", 1.2)]
 ROUTESCAN = "https://api.routescan.io/v2/network/mainnet/evm/43114/etherscan/api"
 LLAMA = "https://api.llama.fi"
@@ -45,4 +46,6 @@ OLD_COOLDOWN, NEW_COOLDOWN = 1296000, 172800
 BENQI_P_OWNER = "P-avax19zfygxaf59stehzedhxjesads0p5jdvfeedal0"
 # P-Chain wallet that pays for that stake and gets it back when a term ends. AVAX waits here between two delegations. Checked on every run.
 BENQI_P_STAKE = "P-avax1tnuesf6cqwnjw7fxjyk7lhch0vhf0v95wj5jvy"
+# C-Chain wallet that takes AVAX out of the sAVAX contract for staking and brings it back. Compared with the contract's events on every run.
+BENQI_C_WALLET = "0x565f0fe9715e3cb0df579f186c299d6707887e83"
 AVAX_ASSET = "21e67317cbc4be2aeb00677ad6462778a8f52274b9d605df2591b23027a87dff"
