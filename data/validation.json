@@ -1,7 +1,7 @@
 {
  "last_complete_day": "2026-12-26",
  "summary": {
-  "pass": 66,
+  "pass": 67,
   "warn": 2,
   "fail": 0
  },
@@ -103,8 +103,8 @@
    "id": "p_delegated",
    "name": "All delegations summed one by one vs the validators' own totals (AVAX)",
    "status": "pass",
-   "a": 36957905.640949704,
-   "b": 36957905.6409497,
+   "a": 36952006.18432528,
+   "b": 36952006.18432527,
    "diff_pct": 0.0,
    "tolerance_pct": 0.3
   },
@@ -112,8 +112,8 @@
    "id": "p_count",
    "name": "Number of delegations summed one by one vs the validators' own totals",
    "status": "pass",
-   "a": 34030,
-   "b": 34030,
+   "a": 33963,
+   "b": 33963,
    "diff_pct": 0.0,
    "tolerance_pct": 0.5
   },
@@ -121,9 +121,9 @@
    "id": "p_total",
    "name": "Validator stake plus delegated stake vs platform.getTotalStake",
    "status": "pass",
-   "a": 218314837.96132,
-   "b": 218312017.62079823,
-   "diff_pct": 0.0013,
+   "a": 218308938.5046956,
+   "b": 218308938.5046956,
+   "diff_pct": 0.0,
    "tolerance_pct": 0.3
   },
   {
@@ -133,12 +133,18 @@
    "detail": "['P-avax1tnuesf6cqwnjw7fxjyk7lhch0vhf0v95wj5jvy']"
   },
   {
-   "id": "backing_split",
-   "name": "AVAX behind sAVAX: delegated, plus validators BENQI funds, plus unstaked AVAX in its P-Chain wallet, plus free AVAX in the contract, vs the contract's backing at the same time",
+   "id": "c_wallet",
+   "name": "AVAX left and entered the sAVAX contract only through the known wallet in the last days",
    "status": "pass",
-   "a": 23170846.18361724,
-   "b": 23168792.380110282,
-   "diff_pct": 0.0089,
+   "detail": "['0x565f0fe9715e3cb0df579f186c299d6707887e83']"
+  },
+  {
+   "id": "backing_split",
+   "name": "AVAX behind sAVAX: delegated, plus validators BENQI funds, plus unstaked AVAX in its P-Chain wallet, plus AVAX moving between the chains, plus free AVAX in the contract, vs the contract's backing at the same time",
+   "status": "pass",
+   "a": 23168989.013777744,
+   "b": 23169735.551800683,
+   "diff_pct": 0.0032,
    "tolerance_pct": 1.0
   },
   {
@@ -151,9 +157,9 @@
    "id": "hub_delegated",
    "name": "All delegated AVAX: P-Chain nodes vs the Avalanche Builder Hub (different time of day)",
    "status": "pass",
-   "a": 36957905.640949704,
+   "a": 36952006.18432528,
    "b": 37207868.040367745,
-   "diff_pct": 0.6718,
+   "diff_pct": 0.6877,
    "tolerance_pct": 3.0
   },
   {
