@@ -162,15 +162,15 @@ def build(now=None):
     log("P-Chain: delegations")
     pc = Daily(CACHE, "pchain")
     midnight = S.day_start_ts(S.add_days(lcd, 1))
-    if lcd not in pc.rows or time.time() - midnight < 6 * 3600 or pc.rows[lcd]["t"] < midnight:
+    if lcd not in pc.rows or time.time() - midnight < 6 * 3600 or pc.rows[lcd]["t"] < midnight or "idle" not in pc.rows[lcd]:
         pc.put(lcd, O.pchain(lcd))
     p = pc.rows[lcd]
     rep.reconcile("p_delegated", "All delegations summed one by one vs the validators' own totals (AVAX)", p["delegated"], p["header_delegated"], tol_pct=0.3)
     rep.reconcile("p_count", "Number of delegations summed one by one vs the validators' own totals", p["delegations"], p["header_delegations"], tol_pct=0.5)
     rep.reconcile("p_total", "Validator stake plus delegated stake vs platform.getTotalStake", p["self_stake"] + p["header_delegated"], p["total_stake"], tol_pct=0.3)
-    c_free = (s[3] - s[4]) / 1e18
-    known = p["benqi"] + p["funded"] + c_free
-    rep.reconcile("backing_split", "AVAX behind sAVAX: delegated, plus validators BENQI funds, plus free AVAX in the contract, vs the contract's backing (read hours apart)", known, back[lcd], tol_pct=1.0)
+    known = p["benqi"] + p["funded"] + p["idle"] + p["free"]
+    rep.require("stake_wallet", "Sampled BENQI delegations all return their stake to the known wallet", p["stake_owners"] == [K.BENQI_P_STAKE], f"{p['stake_owners']}"[:200])
+    rep.reconcile("backing_split", "AVAX behind sAVAX: delegated, plus validators BENQI funds, plus unstaked AVAX in its P-Chain wallet, plus free AVAX in the contract, vs the contract's backing at the same time", known, p["backing"], tol_pct=1.0)
     hist = load(os.path.join(CACHE, "delegations_history.json"), {"rows": []})["rows"]
     hub = O.hub_delegated()
     pcs = {d: {"benqi": x["benqi"], "count": x["benqi_count"], "validators": x["benqi_validators"], "top10": X.gini_top([n["stake"] for n in x["nodes"]], 10), "all": x["delegated"]} for d, x in pc.rows.items()}
@@ -191,8 +191,8 @@ def build(now=None):
                          "share_total": p["benqi"] / p["total_stake"] * 100, "share_total_all": (p["benqi"] + p["funded"]) / p["total_stake"] * 100, "share_delegated": p["benqi"] / p["delegated"] * 100,
                          "share_count": p["benqi_count"] / p["delegations"] * 100, "total_stake": r6(p["total_stake"]), "network_delegated": r6(p["delegated"]), "network_delegations": p["delegations"],
                          "top": {str(k): X.gini_top([n["stake"] for n in nodes], k) for k in (1, 5, 10, 20)},
-                         "split": [["Delegated to validators", r6(p["benqi"])], ["Validators whose rewards go to BENQI's address", r6(p["funded"])], ["Free AVAX in the sAVAX contract", round(c_free, 2)], ["Not located", r6(back[lcd] - known)]],
-                         "funded_validators": p["funded_validators"], "funded_max": r6(p["funded_max"]), "backing": r6(back[lcd]),
+                         "split": [["Delegated to validators", r6(p["benqi"])], ["Validators whose rewards go to BENQI's address", r6(p["funded"])], ["Waiting in BENQI's P-Chain wallet", r6(p["idle"])], ["Free AVAX in the sAVAX contract", round(p["free"], 2)], ["Not located", r6(p["backing"] - known)]],
+                         "funded_validators": p["funded_validators"], "funded_max": r6(p["funded_max"]), "backing": r6(p["backing"]),
                          "pools": {"over2_now": fee2 / p["benqi"] * 100, "over2_started": None if not started else sum(x["started_over2"] for x in started) / sum(x["started"] for x in started) * 100,
                                    "started": None if not started else r6(sum(x["started"] for x in started)), "from": started[0]["d"] if started else None, "to": started[-1]["d"] if started else None, "target_miles": 35.0},
                          "history": X.cols({"benqi": {d: v["benqi"] for d, v in pcs.items()}, "share": share_d, "validators": {d: float(v["validators"]) for d, v in pcs.items()}, "top10": {d: v["top10"] for d, v in pcs.items()}}, pdays)}

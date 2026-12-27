@@ -43,3 +43,6 @@ OLD_COOLDOWN, NEW_COOLDOWN = 1296000, 172800
 
 # P-Chain reward owner of every delegation BENQI makes. Verified: its active stake equals Snowtrace's BENQI page to the AVAX.
 BENQI_P_OWNER = "P-avax19zfygxaf59stehzedhxjesads0p5jdvfeedal0"
+# P-Chain wallet that pays for that stake and gets it back when a term ends. AVAX waits here between two delegations. Checked on every run.
+BENQI_P_STAKE = "P-avax1tnuesf6cqwnjw7fxjyk7lhch0vhf0v95wj5jvy"
+AVAX_ASSET = "21e67317cbc4be2aeb00677ad6462778a8f52274b9d605df2591b23027a87dff"

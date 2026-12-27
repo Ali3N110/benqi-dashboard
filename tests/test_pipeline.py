@@ -301,6 +301,20 @@ class NodeLogs(unittest.TestCase):
         self.assertEqual(got, [(10, 0), (60, 99), (110, 0)])
 
 
+class IdleStake(unittest.TestCase):
+    def utxo(self, amount, kind=7, asset=K.AVAX_ASSET):
+        inner = (b"\0" * 8 + (7).to_bytes(4, "big")) if kind == 22 else b""
+        return "0x" + (b"\0" * 38 + bytes.fromhex(asset) + kind.to_bytes(4, "big") + inner + amount.to_bytes(8, "big") + b"\0" * 40).hex()
+
+    def test_amounts_of_plain_locked_and_foreign_outputs(self):
+        from benqi import other
+        self.assertEqual(other.utxo_navax(self.utxo(325649903783961)), 325649903783961)
+        self.assertEqual(other.utxo_navax(self.utxo(5, 22)), 5)
+        self.assertEqual(other.utxo_navax(self.utxo(5, asset="ab" * 32)), 0)
+        with self.assertRaises(net.FetchError):
+            other.utxo_navax(self.utxo(5, 9))
+
+
 class CancelledRequests(unittest.TestCase):
     def test_a_cancelled_request_is_not_open_any_more(self):
         with tempfile.TemporaryDirectory() as d:

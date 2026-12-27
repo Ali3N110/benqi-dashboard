@@ -4,12 +4,51 @@ import time
 from collections import defaultdict
 
 from . import config as K, series as S
-from .evm import addr, enc, logs, multicall, pmap, topic, u, words
+from .evm import MULTICALL, addr, enc, head as latest_block, logs, multicall, pmap, topic, u, words
 from .net import FetchError, http_json, prpc, rpc
 from .store import load, save
 
 
 # ---------------------------------------------------------------- P-Chain
+def utxo_navax(h):
+    """nAVAX in one hex UTXO: codec 2 bytes, transaction 32, index 4, asset 32, output type 4 (7 = plain, 22 = locked), then the amount."""
+    b = bytes.fromhex(h[2:] if h.startswith("0x") else h)
+    if b[38:70].hex() != K.AVAX_ASSET:
+        return 0
+    kind, rest = int.from_bytes(b[70:74], "big"), b[74:]
+    if kind == 22:
+        rest = rest[12:]                                      # locktime, then the type of the output inside
+    elif kind != 7:
+        raise FetchError(f"unknown P-Chain output type {kind}")
+    return int.from_bytes(rest[:8], "big")
+
+
+def idle_avax(address):
+    """AVAX an address holds unstaked on the P-Chain, plus what is on its way there from the C-Chain."""
+    total = 0
+    for src in ({}, {"sourceChain": "C"}):
+        start, seen = None, set()
+        for _ in range(60):
+            r = prpc("platform.getUTXOs", {"addresses": [address], "limit": 1024, "encoding": "hex", **src, **({"startIndex": start} if start else {})})
+            new = [x for x in r["utxos"] if x not in seen]
+            seen.update(new)
+            total += sum(utxo_navax(x) for x in new)
+            if len(r["utxos"]) < 1024 or not new:
+                break
+            start = r["endIndex"]
+        else:
+            raise FetchError("too many UTXOs to page through")
+    return total / 1e9
+
+
+def stake_owners(txs):
+    """Addresses that get the stake back when these delegations end."""
+    out = set()
+    for t in pmap(lambda t: prpc("platform.getTx", {"txID": t, "encoding": "json"})["tx"]["unsignedTx"], txs, 2):
+        out |= {a for o in t["stake"] for a in o["output"]["addresses"]}
+    return sorted(out)
+
+
 def pchain(day):
     """BENQI's delegations against the whole Primary Network, read live. Delegator lists are only returned per validator.
 
@@ -21,7 +60,7 @@ def pchain(day):
     n = lambda x: int(x) / 1e9                                # noqa: E731  amounts are in nAVAX
     own = lambda o: bool(o) and K.BENQI_P_OWNER in o.get("addresses", [])   # noqa: E731
     head = {v["nodeID"]: v for v in vs}
-    nodes, all_w, all_c, mine, new, new2 = [], 0.0, 0, 0, 0.0, 0.0
+    nodes, all_w, all_c, mine, new, new2, sample = [], 0.0, 0, 0, 0.0, 0.0, []
     for v in full:
         d = v.get("delegators") or []
         all_w += sum(n(x["weight"]) for x in d)
@@ -29,6 +68,7 @@ def pchain(day):
         b = [x for x in d if own(x["rewardOwner"])]
         if b:
             mine += len(b)
+            sample.append(max(b, key=lambda x: int(x["startTime"]))["txID"])
             x_ = sum(n(x["weight"]) for x in b if t0 <= int(x["startTime"]) < t1)
             new += x_
             new2 += x_ if float(v["delegationFee"]) > 2.0 else 0.0
@@ -38,11 +78,14 @@ def pchain(day):
     nodes.sort(key=lambda x: -x["stake"])
     funded = [v for v in vs if own(v.get("validationRewardOwner"))]
     self_stake = sum(n(v["weight"]) for v in vs)
+    idle, block = idle_avax(K.BENQI_P_STAKE), latest_block() - 5   # the contract is read in the same minute, so both sides describe one moment
+    pooled, cash, owed = (u(x) / 1e18 for x in multicall([(K.SAVAX, enc("totalPooledAvax()")), (MULTICALL, enc("getEthBalance(address)", K.SAVAX)), (K.SAVAX, enc("outstandingWithdrawalAvax()"))], block))
     return {"t": int(time.time()), "total_stake": n(prpc("platform.getTotalStake", {"subnetID": "11111111111111111111111111111111LpoYY"})["stake"]),
             "self_stake": self_stake, "delegated": all_w, "delegations": all_c, "header_delegated": sum(n(v.get("delegatorWeight") or 0) for v in vs),
             "header_delegations": sum(int(v.get("delegatorCount") or 0) for v in vs), "validators": len(head),
             "benqi": sum(x["stake"] for x in nodes), "benqi_count": mine, "benqi_validators": len(nodes), "nodes": nodes, "started": round(new, 4), "started_over2": round(new2, 4),
-            "funded": sum(n(v["weight"]) for v in funded), "funded_validators": len(funded), "funded_max": max([n(v["weight"]) for v in funded] or [0])}
+            "funded": sum(n(v["weight"]) for v in funded), "funded_validators": len(funded), "funded_max": max([n(v["weight"]) for v in funded] or [0]),
+            "idle": idle, "stake_owners": stake_owners(sample[::max(1, len(sample) // 8)]), "backing": pooled, "free": cash - owed}
 
 
 def hub_delegated():
